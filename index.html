@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Registration Portal</title>
+  <style>
+    :root {
+      --bg-dark: #090612;
+      --bg-card: rgba(20, 14, 38, 0.85);
+      --primary: #8b5cf6;
+      --primary-hover: #7c3aed;
+      --accent: #d946ef;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-color: rgba(139, 92, 246, 0.25);
+      --input-bg: rgba(15, 10, 29, 0.7);
+      --error: #f43f5e;
+      --success: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(217, 70, 239, 0.15), transparent 40%),
+        linear-gradient(rgba(139, 92, 246, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(139, 92, 246, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1.45fr;
+    }
+
+    /* Left Info Panel */
+    .info-panel {
+      background: linear-gradient(145deg, #2e1065 0%, #4c1d95 50%, #701a75 100%);
+      padding: 3rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .info-panel::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      width: fit-content;
+      margin-bottom: 1.5rem;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e879f9;
+      box-shadow: 0 0 8px #e879f9;
+    }
+
+    .info-panel h1 {
+      font-size: 2rem;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      font-weight: 700;
+    }
+
+    .info-panel p {
+      color: rgba(248, 250, 252, 0.82);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      margin-bottom: 2rem;
+    }
+
+    .perks-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .perks-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .check-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .panel-footer {
+      margin-top: 2.5rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Right Form Panel */
+    .form-panel {
+      padding: 2.75rem 2.5rem;
+    }
+
+    .form-header {
+      margin-bottom: 1.75rem;
+    }
+
+    .form-header h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .form-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #cbd5e1;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 0.75rem 0.95rem;
+      background: var(--input-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: #64748b;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+    }
+
+    select option {
+      background: #140e26;
+      color: var(--text-main);
+    }
+
+    .error-msg {
+      font-size: 0.78rem;
+      color: var(--error);
+      min-height: 1rem;
+      display: none;
+    }
+
+    .form-group.has-error input,
+    .form-group.has-error select {
+      border-color: var(--error);
+    }
+
+    .form-group.has-error .error-msg {
+      display: block;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-group label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      width: 100%;
+      margin-top: 0.75rem;
+      padding: 0.9rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.5);
+    }
+
+    .submit-btn:active {
+      transform: translateY(0);
+    }
+
+    /* Confirmation Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-card {
+      background: #16102b;
+      border: 1px solid var(--border-color);
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 2.25rem;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .success-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+      margin: 0 auto 1.25rem;
+    }
+
+    .student-id-box {
+      background: rgba(139, 92, 246, 0.12);
+      border: 1px dashed var(--primary);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin: 1.25rem 0;
+    }
+
+    .student-id-box span {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .student-id-box strong {
+      font-size: 1.35rem;
+      letter-spacing: 0.08em;
+      color: #e879f9;
+    }
+
+    .summary-details {
+      text-align: left;
+      background: rgba(15, 10, 29, 0.6);
+      padding: 1rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.7;
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-close-btn {
+      width: 100%;
+      padding: 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 820px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+
+      .info-panel {
+        padding: 2.25rem 1.75rem;
+      }
+
+      .form-panel {
+        padding: 2.25rem 1.75rem;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .info-panel h1 {
+        font-size: 1.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <!-- Left Branding & Information Section -->
+    <section class="info-panel">
+      <div>
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          2026/2027 Cohort Open
+        </div>
+        <h1>Student Enrollment Portal</h1>
+        <p>
+          Register for structured, hands-on training in software development, data science, and modern digital technologies.
+        </p>
+
+        <ul class="perks-list">
+          <li><span class="check-icon">✓</span> Instant automated Student ID generation</li>
+          <li><span class="check-icon">✓</span> Project-based curriculum & live mentorship</li>
+          <li><span class="check-icon">✓</span> Flexible weekday and weekend study tracks</li>
+          <li><span class="check-icon">✓</span> Verified certificate upon capstone completion</li>
+        </ul>
+      </div>
+
+      <div class="panel-footer">
+        Need help with enrollment? Contact Admissions Desk or verify your track details before submitting.
+      </div>
+    </section>
+
+    <!-- Right Registration Form Section -->
+    <section class="form-panel">
+      <div class="form-header">
+        <h2>Create Student Profile</h2>
+        <p>Fill in your accurate details below to generate your registration slip.</p>
+      </div>
+
+      <form id="registrationForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="firstName">First Name *</label>
+            <input type="text" id="firstName" name="firstName" placeholder="e.g. Amina" required />
+            <span class="error-msg">Please enter your first name.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="lastName">Last Name *</label>
+            <input type="text" id="lastName" name="lastName" placeholder="e.g. Ibrahim" required />
+            <span class="error-msg">Please enter your last name.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" name="email" placeholder="student@example.com" required />
+            <span class="error-msg">Enter a valid email address.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="phone">Phone / WhatsApp Number *</label>
+            <input type="tel" id="phone" name="phone" placeholder="+234 800 000 0000" required />
+            <span class="error-msg">Enter a valid phone number (min 10 digits).</span>
+          </div>
+
+          <div class="form-group">
+            <label for="gender">Gender *</label>
+            <select id="gender" name="gender" required>
+              <option value="">Select gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Prefer not to say">Prefer not to say</option>
+            </select>
+            <span class="error-msg">Please select an option.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="dob">Date of Birth *</label>
+            <input type="date" id="dob" name="dob" required />
+            <span class="error-msg">Please select your date of birth.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="program">Course / Program Track *</label>
+            <select id="program" name="program" required>
+              <option value="">Choose a program</option>
+              <option value="Web Development (HTML, CSS & JS)">Web Development (HTML, CSS & JS)</option>
+              <option value="Python Programming & Data Science">Python Programming & Data Science</option>
+              <option value="UI/UX & Graphic Design">UI/UX & Graphic Design</option>
+              <option value="Database & Backend Systems">Database & Backend Systems</option>
+            </select>
+            <span class="error-msg">Please select a course track.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="level">Experience Level *</label>
+            <select id="level" name="level" required>
+              <option value="">Select level</option>
+              <option value="Absolute Beginner">Absolute Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+            <span class="error-msg">Please select your skill level.</span>
+          </div>
+
+          <div class="form-group full-width">
+            <label for="goals">Learning Goals (Optional)</label>
+            <textarea id="goals" name="goals" rows="2" placeholder="Briefly tell us what you hope to build or achieve..."></textarea>
+          </div>
+
+          <div class="form-group full-width">
+            <div class="checkbox-group">
+              <input type="checkbox" id="terms" required />
+              <label for="terms">
+                I confirm that the information provided above is accurate and agree to the student code of conduct.
+              </label>
+            </div>
+            <span class="error-msg" id="termsError">You must confirm before registering.</span>
+          </div>
+
+          <div class="form-group full-width">
+            <button type="submit" class="submit-btn">Complete Registration</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <!-- Registration Confirmation Modal -->
+  <div class="modal-overlay" id="confirmationModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="success-badge">✓</div>
+      <h3>Registration Successful!</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.35rem;">
+        Your student profile has been recorded. Save your ID below.
+      </p>
+
+      <div class="student-id-box">
+        <span>Assigned Student ID</span>
+        <strong id="generatedId">26STD001</strong>
+      </div>
+
+      <div class="summary-details" id="summaryDetails"></div>
+
+      <button type="button" class="modal-close-btn" id="closeModalBtn">Done & Register Another</button>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('registrationForm');
+    const modal = document.getElementById('confirmationModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const generatedIdEl = document.getElementById('generatedId');
+    const summaryDetailsEl = document.getElementById('summaryDetails');
+
+    // Clear field error state on user input
+    form.querySelectorAll('input, select').forEach((field) => {
+      field.addEventListener('input', () => {
+        const group = field.closest('.form-group');
+        if (group) group.classList.remove('has-error');
+      });
+    });
+
+    function generateStudentId() {
+      const yearPrefix = new Date().getFullYear().toString().slice(-2);
+      const randomNum = Math.floor(100 + Math.random() * 900);
+      return `${yearPrefix}STU${randomNum}`;
+    }
+
+    function validateForm() {
+      let isValid = true;
+
+      const requiredFields = ['firstName', 'lastName', 'gender', 'dob', 'program', 'level'];
+      requiredFields.forEach((id) => {
+        const input = document.getElementById(id);
+        const group = input.closest('.form-group');
+        if (!input.value.trim()) {
+          group.classList.add('has-error');
+          isValid = false;
+        } else {
+          group.classList.remove('has-error');
+        }
+      });
+
+      // Email validation
+      const emailInput = document.getElementById('email');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(emailInput.value.trim())) {
+        emailInput.closest('.form-group').classList.add('has-error');
+        isValid = false;
+      }
+
+      // Phone validation (at least 10 digits)
+      const phoneInput = document.getElementById('phone');
+      const digitsOnly = phoneInput.value.replace(/\D/g, '');
+      if (digitsOnly.length < 10) {
+        phoneInput.closest('.form-group').classList.add('has-error');
+        isValid = false;
+      }
+
+      // Terms checkbox validation
+      const termsInput = document.getElementById('terms');
+      const termsGroup = termsInput.closest('.form-group');
+      if (!termsInput.checked) {
+        termsGroup.classList.add('has-error');
+        isValid = false;
+      } else {
+        termsGroup.classList.remove('has-error');
+      }
+
+      return isValid;
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      if (!validateForm()) return;
+
+      const firstName = document.getElementById('firstName').value.trim();
+      const lastName = document.getElementById('lastName').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const program = document.getElementById('program').value;
+      const level = document.getElementById('level').value;
+
+      const studentId = generateStudentId();
+      generatedIdEl.textContent = studentId;
+
+      summaryDetailsEl.innerHTML = `
+        <div><strong>Name:</strong> ${firstName} ${lastName}</div>
+        <div><strong>Email:</strong> ${email}</div>
+        <div><strong>Phone:</strong> ${phone}</div>
+        <div><strong>Track:</strong> ${program}</div>
+        <div><strong>Level:</strong> ${level}</div>
+      `;
+
+      modal.classList.add('active');
+    });
+
+    closeModalBtn.addEventListener('click', () => {
+      modal.classList.remove('active');
+      form.reset();
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.classList.remove('active');
+        form.reset();
+      }
+    });
+  </script>
+</body>
+</html>
